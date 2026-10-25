@@ -7,21 +7,21 @@ byte vibrate = 0;
 // =========================
 // PINOS
 // =========================
-int IN1 = 9;
+int IN1 = 5;
 int IN2 = 6;
-int IN3 = 5;
-int IN4 = 3;
+int IN3 = 9;
+int IN4 = 10;
 
-int MOTOR_CERRA = 7;
-int MOTOR_2 = 8;
+int MOTOR_CERRA = 2;
+int OLHOS = 3;
 
 // =========================
 // CONTROLE
 // =========================
-int velMax = 150;
+int velMax = 100;
 
 // suavização (resposta)
-int passo = 30;
+int passo = 15;
 
 // =========================
 // MOTORES DAS RODAS
@@ -61,7 +61,7 @@ void setup() {
   pinMode(IN4, OUTPUT);
 
   pinMode(MOTOR_CERRA, OUTPUT);
-  pinMode(MOTOR_2, OUTPUT);
+  pinMode(OLHOS, OUTPUT);
 }
 
 // =========================
@@ -77,17 +77,16 @@ void loop() {
   if (ps2x.Button(PSB_R1)) {
     velMax = 255;
   } else {
-    velMax = 150;
+    velMax = 100;
   }
 
   // =========================
-  // MOTORES PARA ARMAS
+  // MOTOR ARMA
   // =========================
-  bool cerra = ps2x.Button(PSB_PAD_UP);
-  bool m2    = ps2x.Button(PSB_CIRCLE);
-
-  digitalWrite(MOTOR_CERRA, cerra);
-  digitalWrite(MOTOR_2, m2);
+  bool cerra = ps2x.Button(PSB_R2);
+ 
+  digitalWrite(MOTOR_CERRA, cerra ? LOW : HIGH);
+  digitalWrite(OLHOS, cerra ? LOW : HIGH);
 
   // =========================
   // INPUT
@@ -104,8 +103,8 @@ void loop() {
   int giro = 0;        // rotação (esquerda/direita)
   
   // frente / ré
-  if (frente) movimento = velMax;
-  else if (tras) movimento = -velMax;
+  if (frente) movimento = -velMax;
+  else if (tras) movimento = velMax;
   
   // giro (dinâmico)
   if (esq) giro = (movimento != 0) ? velMax * 0.7 : velMax;
@@ -139,5 +138,5 @@ void loop() {
   // =========================
   mover(velEsqAtual, velDirAtual);
 
-  delay(30);
+  delay(20);
 }
